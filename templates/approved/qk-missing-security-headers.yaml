@@ -1,0 +1,23 @@
+id: qk-missing-security-headers
+info:
+  name: Missing HTTP Security Headers
+  author: qk-security
+  severity: medium
+  description: The HTTP response is missing one or more baseline browser security headers.
+  remediation: Configure Content-Security-Policy, X-Frame-Options and X-Content-Type-Options according to the application security policy.
+  reference:
+    - https://owasp.org/www-project-secure-headers/
+  tags: misconfig,nginx,headers
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: word
+        part: header
+        name: missing-security-headers
+        negative: true
+        words:
+          - Content-Security-Policy
+          - X-Frame-Options
+          - X-Content-Type-Options

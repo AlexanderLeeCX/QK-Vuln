@@ -1,0 +1,20 @@
+id: t-home-mediaroom-detect
+info:
+  name: T-Home / Microsoft Mediaroom Service Fingerprint
+  author: qk-security
+  severity: info
+  description: Identifies T-Home Telekom Media Receiver and Microsoft Mediaroom HTTP services without performing vulnerability testing.
+  reference:
+    - https://github.com/dgomes/pymediaroom/issues/5
+  tags: tech,detect,mediaroom,fingerprint
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}"
+    matchers:
+      - type: word
+        part: header
+        condition: or
+        words:
+          - T-Home Telekom Media Receiver httpd
+          - Microsoft Mediaroom httpd

@@ -1,0 +1,29 @@
+FROM golang:1.24-bookworm AS build
+ENV GOPROXY=https://goproxy.cn,direct
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential libpcap-dev && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+RUN CGO_ENABLED=1 go install github.com/projectdiscovery/naabu/v2/cmd/naabu@v2.3.3
+RUN CGO_ENABLED=0 go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@v2.6.7
+RUN CGO_ENABLED=0 go install github.com/projectdiscovery/dnsx/cmd/dnsx@v1.2.1
+RUN CGO_ENABLED=0 go install github.com/projectdiscovery/httpx/cmd/httpx@v1.6.9
+RUN CGO_ENABLED=0 go install github.com/projectdiscovery/tlsx/cmd/tlsx@v1.1.7
+RUN CGO_ENABLED=0 go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@v3.4.5
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -o /out/qk-worker ./cmd/qk-worker
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates nmap libpcap0.8 && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 qk && useradd --uid 10001 --gid qk --no-create-home --shell /usr/sbin/nologin qk
+COPY --from=build /go/bin/naabu /usr/local/bin/naabu
+COPY --from=build /go/bin/subfinder /usr/local/bin/subfinder
+COPY --from=build /go/bin/dnsx /usr/local/bin/dnsx
+COPY --from=build /go/bin/httpx /usr/local/bin/httpx
+COPY --from=build /go/bin/tlsx /usr/local/bin/tlsx
+COPY --from=build /go/bin/nuclei /usr/local/bin/nuclei
+COPY templates /opt/qk/templates
+COPY templates/public-key.pem /opt/qk/public-key.pem
+COPY --from=build /out/qk-worker /usr/local/bin/qk-worker
+USER 10001
+ENTRYPOINT ["qk-worker"]

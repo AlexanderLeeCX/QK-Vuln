@@ -1,0 +1,15 @@
+DROP TABLE IF EXISTS qk_audit_log;
+DROP TABLE IF EXISTS qk_asset_network;
+DROP TABLE IF EXISTS qk_asset_ip;
+DROP TABLE IF EXISTS qk_asset_domain;
+DROP TABLE IF EXISTS qk_asset;
+DROP TABLE IF EXISTS qk_authorization_scope;
+DROP TABLE IF EXISTS qk_authorization;
+DROP TABLE IF EXISTS qk_file_object;
+DROP TABLE IF EXISTS qk_project;
+DROP TABLE IF EXISTS qk_system_setting;
+DROP TABLE IF EXISTS qk_user_role;
+DROP TABLE IF EXISTS qk_role;
+DROP TABLE IF EXISTS qk_user;
+DROP FUNCTION IF EXISTS qk_set_updated_at;
+DROP EXTENSION IF EXISTS pg_trgm;

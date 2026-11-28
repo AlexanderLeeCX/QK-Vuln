@@ -1,0 +1,26 @@
+http:
+  addr: ":8080"
+database:
+  dsn: "postgres://qk_app:change-me@127.0.0.1:5432/qk_vuln?sslmode=disable"
+redis:
+  addr: "127.0.0.1:6379"
+  password: ""
+  db: 0
+auth:
+  jwt_secret: "replace-with-at-least-32-random-characters"
+  access_token_ttl: 15m
+  refresh_token_ttl: 168h
+gateway:
+  addr: ":9443"
+  ca_cert: "data/certs/ca.crt"
+  cert_file: "data/certs/server.crt"
+  key_file: "data/certs/server.key"
+storage:
+  endpoint: "127.0.0.1:9000"
+  access_key: "qk_minio"
+  secret_key: "replace-with-minio-secret"
+  bucket: "qk-vuln"
+  use_ssl: false
+migration:
+  enabled: true
+  path: "migrations"

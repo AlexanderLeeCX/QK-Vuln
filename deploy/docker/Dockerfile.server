@@ -1,0 +1,16 @@
+FROM golang:1.24-alpine AS build
+ENV GOPROXY=https://goproxy.cn,direct
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -o /out/qk-server ./cmd/qk-server
+
+FROM alpine:3.21
+RUN addgroup -S qk && adduser -S -G qk -u 10001 qk
+COPY --from=build /out/qk-server /usr/local/bin/qk-server
+COPY migrations /app/migrations
+WORKDIR /app
+USER 10001
+EXPOSE 8080 9443
+ENTRYPOINT ["qk-server"]

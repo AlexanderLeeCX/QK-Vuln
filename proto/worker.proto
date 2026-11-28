@@ -1,0 +1,90 @@
+syntax = "proto3";
+package qk.worker.v1;
+option go_package = "github.com/qk-vuln/qk-vuln/pkg/proto/worker/v1;workerv1";
+
+service WorkerGateway {
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+  rpc PullTask(PullTaskRequest) returns (PullTaskResponse);
+  rpc ReportProgress(ProgressRequest) returns (Ack);
+  rpc RequestUpload(UploadRequest) returns (UploadResponse);
+  rpc CompleteTask(CompleteRequest) returns (Ack);
+}
+
+message RegisterRequest {
+  string node_code = 1;
+  string name = 2;
+  string zone = 3;
+  string hostname = 4;
+  string agent_version = 5;
+  map<string, string> engines = 6;
+  int32 max_concurrency = 7;
+}
+message RegisterResponse { int64 worker_id = 1; }
+message RunningSubtask { int64 subtask_id = 1; int32 attempt = 2; int32 progress = 3; }
+message HeartbeatRequest {
+  string node_code = 1;
+  repeated RunningSubtask running = 2;
+  int32 available_slots = 3;
+}
+message HeartbeatResponse {
+  repeated int64 cancel_subtask_ids = 1;
+  bool drain = 2;
+}
+message PullTaskRequest {
+  string node_code = 1;
+  string zone = 2;
+  repeated string engines = 3;
+}
+message PullTaskResponse {
+  bool has_task = 1;
+  SubtaskSpec task = 2;
+}
+message SubtaskSpec {
+  int64 task_id = 1;
+  int64 subtask_id = 2;
+  int32 attempt = 3;
+  string engine = 4;
+  string stage = 5;
+  bytes params_json = 6;
+  repeated string targets = 7;
+  bytes scope_snapshot = 8;
+  string scan_level = 9;
+  bool intrusive = 10;
+  int32 timeout_seconds = 11;
+}
+message ProgressRequest {
+  string node_code = 1;
+  int64 subtask_id = 2;
+  int32 attempt = 3;
+  int32 progress = 4;
+  string message = 5;
+}
+message UploadRequest {
+  string node_code = 1;
+  int64 subtask_id = 2;
+  int32 attempt = 3;
+  string artifact_type = 4;
+  string format = 5;
+  string file_name = 6;
+  int64 size_bytes = 7;
+}
+message UploadResponse {
+  string upload_url = 1;
+  string object_key = 2;
+  int64 file_id = 3;
+}
+message CompleteRequest {
+  string node_code = 1;
+  int64 subtask_id = 2;
+  int32 attempt = 3;
+  int64 file_id = 4;
+  string object_key = 5;
+  string sha256 = 6;
+  int32 record_count = 7;
+  int32 exit_code = 8;
+  string engine_version = 9;
+  string error_type = 10;
+  string error_message = 11;
+}
+message Ack { bool accepted = 1; }

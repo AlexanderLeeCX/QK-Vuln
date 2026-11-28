@@ -1,0 +1,8 @@
+.:53 {
+    errors
+    hosts {
+        172.30.0.10 nginx.qk.test
+        fallthrough
+    }
+    forward . /etc/resolv.conf
+}

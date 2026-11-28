@@ -1,0 +1,11 @@
+FROM golang:1.24-alpine AS build
+ARG MINIO_VERSION=RELEASE.2025-04-22T22-12-26Z
+RUN CGO_ENABLED=0 go install github.com/minio/minio@${MINIO_VERSION}
+
+FROM alpine:3.21
+RUN apk add --no-cache ca-certificates curl && addgroup -S qk && adduser -S -G qk -u 10001 qk \
+    && mkdir -p /data && chown qk:qk /data
+COPY --from=build /go/bin/minio /usr/local/bin/minio
+USER 10001
+EXPOSE 9000 9001
+ENTRYPOINT ["minio"]
